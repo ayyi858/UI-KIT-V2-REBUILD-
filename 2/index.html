@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Filament Dashboard UI Kit</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f9fafb;color:#111827;font-size:14px;line-height:1.5;display:flex;height:100vh;overflow:hidden}
+a{text-decoration:none;color:inherit}
+button{cursor:pointer;font-family:inherit}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#e5e7eb;border-radius:99px}
+
+/* Sidebar */
+#sidebar{width:260px;min-width:260px;background:#fff;border-right:1px solid #e5e7eb;display:flex;flex-direction:column;height:100vh;overflow-y:auto;transition:width .2s}
+.sidebar-logo{padding:20px 16px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #e5e7eb}
+.sidebar-logo .logo-mark{width:32px;height:32px;background:#ea580c;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.sidebar-logo .logo-mark svg{width:18px;height:18px;fill:#fff}
+.sidebar-logo .logo-text{font-weight:600;font-size:15px;color:#111827;letter-spacing:-.2px}
+.sidebar-logo .logo-version{font-size:11px;color:#9ca3af;margin-top:1px}
+.nav-section{padding:12px 8px 4px}
+.nav-label{font-size:11px;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:.06em;padding:0 8px 6px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;transition:background .15s,color .15s;color:#374151;margin-bottom:2px;position:relative}
+.nav-item svg{width:18px;height:18px;flex-shrink:0;opacity:.7}
+.nav-item span{font-size:13.5px;font-weight:500}
+.nav-item .badge{margin-left:auto;background:#f3f4f6;color:#6b7280;font-size:11px;font-weight:600;padding:1px 7px;border-radius:99px}
+.nav-item:hover{background:#f9fafb;color:#111827}
+.nav-item:hover svg{opacity:1}
+.nav-item.active{background:#fff7ed;color:#ea580c}
+.nav-item.active svg{opacity:1;color:#ea580c}
+.nav-item.active .badge{background:#fef3c7;color:#d97706}
+.nav-item.active::before{content:'';position:absolute;left:0;top:20%;bottom:20%;width:3px;background:#ea580c;border-radius:0 3px 3px 0}
+.nav-divider{height:1px;background:#f3f4f6;margin:8px 16px}
+.sidebar-user{padding:12px 16px;border-top:1px solid #e5e7eb;display:flex;align-items:center;gap:10px;margin-top:auto}
+.sidebar-user .user-av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#ea580c,#f97316);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.sidebar-user .user-info .name{font-size:13px;font-weight:600;color:#111827}
+.sidebar-user .user-info .role{font-size:11px;color:#9ca3af}
+.sidebar-user .user-actions{margin-left:auto;color:#9ca3af;cursor:pointer}
+.sidebar-user .user-actions:hover{color:#374151}
+
+/* Main */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+/* Header */
+#header{background:#fff;border-bottom:1px solid #e5e7eb;padding:0 24px;height:58px;display:flex;align-items:center;gap:16px;flex-shrink:0;box-shadow:0 1px 2px 0 rgb(0 0 0/.05)}
+.breadcrumbs{display:flex;align-items:center;gap:6px;font-size:13px}
+.breadcrumbs .crumb{color:#9ca3af}
+.breadcrumbs .crumb.active{color:#111827;font-weight:500}
+.breadcrumbs .sep{color:#d1d5db}
+.header-search{flex:1;max-width:320px;margin-left:auto}
+.header-search .search-wrap{position:relative}
+.header-search input{width:100%;padding:7px 12px 7px 34px;border:1px solid #e5e7eb;border-radius:8px;font-size:13px;color:#111827;background:#f9fafb;outline:none;transition:border-color .15s,box-shadow .15s}
+.header-search input:focus{border-color:#ea580c;box-shadow:0 0 0 3px rgb(234 88 12/.12);background:#fff}
+.header-search input::placeholder{color:#9ca3af}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#9ca3af;pointer-events:none}
+.search-icon svg{width:15px;height:15px}
+.header-actions{display:flex;align-items:center;gap:8px;margin-left:8px}
+.icon-btn{width:34px;height:34px;border-radius:8px;border:1px solid #e5e7eb;background:#fff;display:flex;align-items:center;justify-content:center;color:#6b7280;transition:background .15s,color .15s,border-color .15s}
+.icon-btn:hover{background:#f9fafb;color:#374151;border-color:#d1d5db}
+.icon-btn svg{width:16px;height:16px}
+.icon-btn.notif{position:relative}
+.notif-dot{position:absolute;top:6px;right:6px;width:7px;height:7px;background:#ea580c;border-radius:50%;border:1.5px solid #fff}
+.header-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#ea580c,#f97316);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;cursor:pointer;flex-shrink:0}
+
+/* Content */
+#content{flex:1;overflow-y:auto;padding:24px}
+.section{display:none}
+.section.active{display:block}
+.page-header{margin-bottom:24px;display:flex;align-items:flex-start;justify-content:space-between}
+.page-title{font-size:20px;font-weight:700;color:#111827;letter-spacing:-.3px}
+.page-sub{font-size:13px;color:#6b7280;margin-top:2px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:500;border:none;transition:background .15s,transform .1s}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:#ea580c;color:#fff}
+.btn-primary:hover{background:#c2410c}
+.btn-secondary{background:#fff;color:#374151;border:1px solid #e5e7eb}
+.btn-secondary:hover{background:#f9fafb;border-color:#d1d5db}
+.btn svg{width:14px;height:14px}
+
+/* Stats Grid */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.stat-card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:18px 20px;box-shadow:0 1px 2px 0 rgb(0 0 0/.05)}
+.stat-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.stat-label{font-size:12.5px;font-weight:500;color:#6b7280}
+.stat-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.stat-icon.orange{background:#fff7ed}
+.stat-icon.orange svg{color:#ea580c;width:16px;height:16px}
+.stat-icon.blue{background:#eff6ff}
+.stat-icon.blue svg{color:#3b82f6;width:16px;height:16px}
+.stat-icon.green{background:#f0fdf4}
+.stat-icon.green svg{color:#22c55e;width:16px;height:16px}
+.stat-icon.purple{background:#faf5ff}
+.stat-icon.purple svg{color:#a855f7;width:16px;height:16px}
+.stat-value{font-size:26px;font-weight:700;color:#111827;letter-spacing:-.5px;line-height:1}
+.stat-trend{display:flex;align-items:center;gap:4px;margin-top:8px;font-size:12px}
+.trend-up{color:#16a34a}
+.trend-down{color:#dc2626}
+.trend-neutral{color:#9ca3af}
+.trend-up svg,.trend-down svg{width:13px;height:13px}
+
+/* Charts row */
+.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.chart-card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:18px 20px;box-shadow:0 1px 2px 0 rgb(0 0 0/.05)}
+.chart-title{font-size:14px;font-weight:600;color:#111827;margin-bottom:2px}
+.chart-sub{font-size:12px;color:#9ca3af;margin-bottom:16px}
+.mini-bar-wrap{display:flex;align-items:flex-end;gap:6px;height:80px}
+.mini-bar{flex:1;border-radius:4px 4px 0 0;background:#f3f4f6;position:relative;transition:background .15s;min-width:0}
+.mini-bar:hover{background:#fde0d1}
+.mini-bar.highlight{background:#ea580c}
+.mini-bar.highlight:hover{background:#c2410c}
+.mini-bar-label{text-align:center;font-size:10px;color:#9ca3af;margin-top:5px}
+.donut-wrap{position:relative;width:100px;height:100px;margin:0 auto 8px}
+.donut-wrap svg{transform:rotate(-90deg)}
+.donut-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.donut-center .dc-val{font-size:18px;font-weight:700;color:#111827}
+.donut-center .dc-label{font-size:10px;color:#9ca3af}
+.donut-legend{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;font-size:12px}
+.dl-item{display:flex;align-items:center;gap:5px;color:#6b7280}
+.dl-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* Table */
+.table-card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;box-shadow:0 1px 2px 0 rgb(0 0 0/.05);overflow:hidden}
+.table-toolbar{padding:14px 18px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;gap:10px}
+.table-toolbar .tt-title{font-size:14px;font-weight:600;color:#111827}
+.table-toolbar .tt-count{font-size:12px;color:#9ca3af;background:#f3f4f6;padding:1px 8px;border-radius:99px;margin-left:4px}
+.table-toolbar .tt-search{flex:1;max-width:240px;margin-left:auto;position:relative}
+.table-toolbar .tt-search input{width:100%;padding:6px 10px 6px 30px;border:1px solid #e5e7eb;border-radius:7px;font-size:12.5px;outline:none;background:#f9fafb;transition:border-color .15s,box-shadow .15s}
+.table-toolbar .tt-search input:focus{border-color:#ea580c;box-shadow:0 0 0 2px rgb(234 88 12/.1);background:#fff}
+.table-toolbar .tt-search .si{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:#9ca3af}
+.table-toolbar .tt-search .si svg{width:13px;height:13px}
+.table-filters{display:flex;gap:6px}
+.filter-btn{padding:5px 10px;border-radius:6px;border:1px solid #e5e7eb;background:#fff;font-size:12px;color:#6b7280;transition:all .15s;display:flex;align-items:center;gap:4px}
+.filter-btn svg{width:12px;height:12px}
+.filter-btn:hover{border-color:#d1d5db;color:#374151;background:#f9fafb}
+table{width:100%;border-collapse:collapse}
+thead tr{border-bottom:1px solid #e5e7eb}
+thead th{text-align:left;padding:10px 18px;font-size:11.5px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;background:#f9fafb}
+thead th.sortable{cursor:pointer;user-select:none}
+thead th.sortable:hover{color:#374151}
+thead th .th-inner{display:flex;align-items:center;gap:4px}
+thead th .sort-icon{width:12px;height:12px;opacity:.5}
+tbody tr{border-bottom:1px solid #f3f4f6;transition:background .1s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:#fafafa}
+tbody td{padding:12px 18px;font-size:13px;color:#374151;vertical-align:middle}
+.td-check{width:40px}
+.cb{width:15px;height:15px;accent-color:#ea580c;cursor:pointer}
+.td-user{display:flex;align-items:center;gap:10px}
+.td-avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+.td-name{font-weight:500;color:#111827;font-size:13px}
+.td-email{font-size:11.5px;color:#9ca3af}
+.status-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;font-size:11.5px;font-weight:500}
+.status-badge .dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.status-active{background:#f0fdf4;color:#16a34a}
+.status-active .dot{background:#16a34a}
+.status-inactive{background:#f9fafb;color:#6b7280}
+.status-inactive .dot{background:#9ca3af}
+.status-pending{background:#fffbeb;color:#d97706}
+.status-pending .dot{background:#d97706}
+.status-blocked{background:#fef2f2;color:#dc2626}
+.status-blocked .dot{background:#dc2626}
+.td-amount{font-weight:600;color:#111827;font-variant-numeric:tabular-nums}
+.td-actions{display:flex;align-items:center;gap:6px;opacity:0;transition:opacity .15s}
+tbody tr:hover .td-actions{opacity:1}
+.act-btn{width:28px;height:28px;border-radius:6px;border:1px solid #e5e7eb;background:#fff;display:flex;align-items:center;justify-content:center;color:#6b7280;transition:all .15s}
+.act-btn:hover{background:#f3f4f6;color:#374151;border-color:#d1d5db}
+.act-btn svg{width:13px;height:13px}
+.act-btn.danger:hover{background:#fef2f2;color:#dc2626;border-color:#fecaca}
+.table-footer{padding:12px 18px;border-top:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;background:#f9fafb}
+.tf-info{font-size:12.5px;color:#6b7280}
+.tf-pages{display:flex;align-items:center;gap:4px}
+.page-btn{width:28px;height:28px;border-radius:6px;border:1px solid #e5e7eb;background:#fff;display:flex;align-items:center;justify-content:center;font-size:12.5px;color:#374151;transition:all .15s}
+.page-btn:hover{background:#f9fafb;border-color:#d1d5db}
+.page-btn.current{background:#ea580c;color:#fff;border-color:#ea580c}
+.page-btn svg{width:12px;height:12px}
+
+/* Activity */
+.activity-card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:18px 20px;box-shadow:0 1px 2px 0 rgb(0 0 0/.05);margin-top:16px}
+.act-item{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid #f3f4f6}
+.act-item:last-child{border-bottom:none;padding-bottom:0}
+.act-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.act-icon svg{width:15px;height:15px}
+.act-body .ab-title{font-size:13px;font-weight:500;color:#111827}
+.act-body .ab-sub{font-size:12px;color:#9ca3af;margin-top:1px}
+.act-time{margin-left:auto;font-size:11.5px;color:#9ca3af;flex-shrink:0;padding-top:1px}
+
+/* Empty state */
+.empty-state{text-align:center;padding:60px 20px}
+.empty-state svg{width:48px;height:48px;color:#d1d5db;margin:0 auto 16px;display:block}
+.empty-state h3{font-size:15px;font-weight:600;color:#374151;margin-bottom:6px}
+.empty-state p{font-size:13px;color:#9ca3af;margin-bottom:20px}
+
+/* Settings Form */
+.settings-section{background:#fff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;margin-bottom:16px;box-shadow:0 1px 2px 0 rgb(0 0 0/.05)}
+.settings-section-header{padding:14px 20px;border-bottom:1px solid #e5e7eb;background:#f9fafb}
+.settings-section-header h3{font-size:13.5px;font-weight:600;color:#111827}
+.settings-section-header p{font-size:12.5px;color:#6b7280;margin-top:2px}
+.settings-body{padding:20px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.form-row.single{grid-template-columns:1fr}
+.form-group label{display:block;font-size:12.5px;font-weight:500;color:#374151;margin-bottom:5px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:8px 11px;border:1px solid #e5e7eb;border-radius:8px;font-size:13px;font-family:inherit;color:#111827;background:#fff;outline:none;transition:border-color .15s,box-shadow .15s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:#ea580c;box-shadow:0 0 0 3px rgb(234 88 12/.12)}
+.form-group input::placeholder,.form-group textarea::placeholder{color:#9ca3af}
+.form-group textarea{resize:vertical;min-height:80px}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid #f3f4f6}
+.toggle-row:last-child{border-bottom:none}
+.toggle-info .ti-title{font-size:13.5px;font-weight:500;color:#111827}
+.toggle-info .ti-desc{font-size:12px;color:#6b7280;margin-top:2px}
+.toggle{position:relative;width:36px;height:20px}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:#d1d5db;border-radius:99px;cursor:pointer;transition:background .2s}
+.toggle-slider::after{content:'';position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;top:3px;left:3px;transition:transform .2s}
+.toggle input:checked+.toggle-slider{background:#ea580c}
+.toggle input:checked+.toggle-slider::after{transform:translateX(16px)}
+.settings-footer{padding:14px 20px;border-top:1px solid #e5e7eb;display:flex;justify-content:flex-end;gap:8px;background:#f9fafb}
+
+@media(max-width:900px){.stats-grid{grid-template-columns:1fr 1fr}.charts-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+    </div>
+    <div>
+      <div class="logo-text">Filament UI</div>
+      <div class="logo-version">v3.0.0</div>
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Overview</div>
+    <a class="nav-item active" data-section="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Dashboard</span>
+    </a>
+    <a class="nav-item" data-section="analytics">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg>
+      <span>Analytics</span>
+    </a>
+  </div>
+
+  <div class="nav-divider"></div>
+
+  <div class="nav-section">
+    <div class="nav-label">Manage</div>
+    <a class="nav-item" data-section="orders">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      <span>Orders</span>
+      <span class="badge">24</span>
+    </a>
+    <a class="nav-item" data-section="customers">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+      <span>Customers</span>
+    </a>
+    <a class="nav-item" data-section="products">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+      <span>Products</span>
+    </a>
+    <a class="nav-item" data-section="invoices">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10,9 9,9 8,9"/></svg>
+      <span>Invoices</span>
+    </a>
+  </div>
+
+  <div class="nav-divider"></div>
+
+  <div class="nav-section">
+    <div class="nav-label">System</div>
+    <a class="nav-item" data-section="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>
+      <span>Settings</span>
+    </a>
+    <a class="nav-item" data-section="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+      <span>Reports</span>
+    </a>
+  </div>
+
+  <div class="sidebar-user">
+    <div class="user-av">JD</div>
+    <div class="user-info">
+      <div class="name">James Doe</div>
+      <div class="role">Super Admin</div>
+    </div>
+    <div class="user-actions">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div id="main">
+  <header id="header">
+    <div class="breadcrumbs">
+      <span class="crumb">App</span>
+      <span class="sep">›</span>
+      <span class="crumb active" id="bc-active">Dashboard</span>
+    </div>
+    <div class="header-search">
+      <div class="search-wrap">
+        <div class="search-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+        <input type="text" placeholder="Search anything..." />
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn notif">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+        <div class="notif-dot"></div>
+      </button>
+      <button class="icon-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </button>
+      <div class="header-avatar">JD</div>
+    </div>
+  </header>
+
+  <div id="content">
+
+    <!-- DASHBOARD -->
+    <section class="section active" id="sec-dashboard">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Dashboard</div>
+          <div class="page-sub">Welcome back, James. Here's what's happening today.</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-secondary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Last 30 days
+          </button>
+          <button class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            New Report
+          </button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-header"><span class="stat-label">Total Revenue</span><div class="stat-icon orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div></div>
+          <div class="stat-value">$84,200</div>
+          <div class="stat-trend trend-up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg><span>+12.4% from last month</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header"><span class="stat-label">Total Orders</span><div class="stat-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg></div></div>
+          <div class="stat-value">2,847</div>
+          <div class="stat-trend trend-up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg><span>+8.1% from last month</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header"><span class="stat-label">New Customers</span><div class="stat-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="23" y1="11" x2="17" y2="11"/><line x1="20" y1="8" x2="20" y2="14"/></svg></div></div>
+          <div class="stat-value">428</div>
+          <div class="stat-trend trend-down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg><span>-3.2% from last month</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header"><span class="stat-label">Conversion Rate</span><div class="stat-icon purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div></div>
+          <div class="stat-value">3.64%</div>
+          <div class="stat-trend trend-up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg><span>+0.4% from last month</span></div>
+        </div>
+      </div>
+
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-title">Monthly Revenue</div>
+          <div class="chart-sub">Jan – Jul 2025</div>
+          <div class="mini-bar-wrap" id="bar-chart"></div>
+          <div id="bar-labels" style="display:flex;gap:6px;margin-top:4px"></div>
+        </div>
+        <div class="chart-card" style="display:flex;flex-direction:column;align-items:center">
+          <div style="width:100%"><div class="chart-title">Revenue Sources</div><div class="chart-sub">Current month breakdown</div></div>
+          <div class="donut-wrap">
+            <svg viewBox="0 0 100 100" width="100" height="100">
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#f3f4f6" stroke-width="14"/>
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#ea580c" stroke-width="14" stroke-dasharray="95 144" stroke-linecap="round"/>
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#3b82f6" stroke-width="14" stroke-dasharray="60 179" stroke-dashoffset="-95" stroke-linecap="round"/>
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#22c55e" stroke-width="14" stroke-dasharray="34 205" stroke-dashoffset="-155" stroke-linecap="round"/>
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#e5e7eb" stroke-width="14" stroke-dasharray="50 189" stroke-dashoffset="-189" stroke-linecap="round"/>
+            </svg>
+            <div class="donut-center"><div class="dc-val">$84k</div><div class="dc-label">Total</div></div>
+          </div>
+          <div class="donut-legend">
+            <div class="dl-item"><div class="dl-dot" style="background:#ea580c"></div>Direct (40%)</div>
+            <div class="dl-item"><div class="dl-dot" style="background:#3b82f6"></div>Organic (25%)</div>
+            <div class="dl-item"><div class="dl-dot" style="background:#22c55e"></div>Referral (14%)</div>
+            <div class="dl-item"><div class="dl-dot" style="background:#e5e7eb"></div>Other (21%)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-toolbar">
+          <span class="tt-title">Recent Orders</span><span class="tt-count">2,847</span>
+          <div class="tt-search"><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div><input type="text" placeholder="Search orders…" /></div>
+          <div class="table-filters" style="margin-left:8px">
+            <button class="filter-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22,3 2,3 10,12.46 10,19 14,21 14,12.46"/></svg>Filter</button>
+            <button class="filter-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>Columns</button>
+          </div>
+          <button class="btn btn-primary" style="margin-left:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Create Order</button>
+        </div>
+        <table>
+          <thead><tr>
+            <th class="td-check"><input type="checkbox" class="cb"></th>
+            <th class="sortable"><div class="th-inner">Order ID <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg></div></th>
+            <th>Customer</th>
+            <th class="sortable"><div class="th-inner">Status <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg></div></th>
+            <th>Product</th>
+            <th class="sortable"><div class="th-inner">Amount <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg></div></th>
+            <th>Date</th>
+            <th></th>
+          </tr></thead>
+          <tbody id="orders-tbody"></tbody>
+        </table>
+        <div class="table-footer">
+          <div class="tf-info">Showing <strong>1–8</strong> of 2,847 results</div>
+          <div class="tf-pages">
+            <button class="page-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15,18 9,12 15,6"/></svg></button>
+            <button class="page-btn current">1</button>
+            <button class="page-btn">2</button>
+            <button class="page-btn">3</button>
+            <span style="font-size:12px;color:#9ca3af;padding:0 4px">…</span>
+            <button class="page-btn">24</button>
+            <button class="page-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9,18 15,12 9,6"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="activity-card">
+        <div style="font-size:14px;font-weight:600;color:#111827;margin-bottom:12px">Recent Activity</div>
+        <div id="activity-list"></div>
+      </div>
+    </section>
+
+    <!-- ANALYTICS -->
+    <section class="section" id="sec-analytics">
+      <div class="page-header"><div><div class="page-title">Analytics</div><div class="page-sub">Performance insights and metrics.</div></div></div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-header"><span class="stat-label">Page Views</span><div class="stat-icon orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div></div><div class="stat-value">1.2M</div><div class="stat-trend trend-up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg><span>+18.7% this week</span></div></div>
+        <div class="stat-card"><div class="stat-header"><span class="stat-label">Bounce Rate</span><div class="stat-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17,1 21,5 17,9"/><path d="M3 11V9a4 4 0 014-4h14"/><polyline points="7,23 3,19 7,15"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg></div></div><div class="stat-value">38.5%</div><div class="stat-trend trend-down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg><span>-2.1% this week</span></div></div>
+        <div class="stat-card"><div class="stat-header"><span class="stat-label">Avg. Session</span><div class="stat-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg></div></div><div class="stat-value">4m 32s</div><div class="stat-trend trend-up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg><span>+0:24 this week</span></div></div>
+        <div class="stat-card"><div class="stat-header"><span class="stat-label">Active Users</span><div class="stat-icon purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></div></div><div class="stat-value">9,241</div><div class="stat-trend trend-up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg><span>+5.3% this week</span></div></div>
+      </div>
+      <div class="empty-state" style="background:#fff;border:1px solid #e5e7eb;border-radius:12px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+        <h3>Detailed Analytics</h3>
+        <p>Full chart widgets and breakdown tables would appear here.</p>
+        <button class="btn btn-primary">Configure Analytics</button>
+      </div>
+    </section>
+
+    <!-- ORDERS -->
+    <section class="section" id="sec-orders">
+      <div class="page-header"><div><div class="page-title">Orders</div><div class="page-sub">Manage and track all customer orders.</div></div><button class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>New Order</button></div>
+      <div class="table-card">
+        <div class="table-toolbar"><span class="tt-title">All Orders</span><span class="tt-count">2,847</span><div class="tt-search" style="margin-left:auto"><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div><input type="text" placeholder="Search orders…"></div></div>
+        <table><thead><tr><th class="td-check"><input type="checkbox" class="cb"></th><th>Order ID</th><th>Customer</th><th>Status</th><th>Amount</th><th>Date</th><th></th></tr></thead><tbody id="orders-tbody-2"></tbody></table>
+        <div class="table-footer"><div class="tf-info">Showing <strong>1–8</strong> of 2,847 results</div><div class="tf-pages"><button class="page-btn current">1</button><button class="page-btn">2</button><button class="page-btn">3</button></div></div>
+      </div>
+    </section>
+
+    <!-- CUSTOMERS -->
+    <section class="section" id="sec-customers">
+      <div class="page-header"><div><div class="page-title">Customers</div><div class="page-sub">View and manage your customer database.</div></div><button class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add Customer</button></div>
+      <div class="table-card">
+        <div class="table-toolbar"><span class="tt-title">All Customers</span><span class="tt-count">428</span><div class="tt-search" style="margin-left:auto"><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div><input type="text" placeholder="Search customers…"></div></div>
+        <table><thead><tr><th class="td-check"><input type="checkbox" class="cb"></th><th>Customer</th><th>Status</th><th>Total Orders</th><th>Lifetime Value</th><th>Joined</th><th></th></tr></thead><tbody id="customers-tbody"></tbody></table>
+        <div class="table-footer"><div class="tf-info">Showing <strong>1–6</strong> of 428 results</div><div class="tf-pages"><button class="page-btn current">1</button><button class="page-btn">2</button></div></div>
+      </div>
+    </section>
+
+    <!-- PRODUCTS -->
+    <section class="section" id="sec-products">
+      <div class="page-header"><div><div class="page-title">Products</div><div class="page-sub">Manage your product catalog.</div></div><button class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add Product</button></div>
+      <div class="table-card">
+        <div class="table-toolbar"><span class="tt-title">All Products</span><span class="tt-count">164</span><div class="tt-search" style="margin-left:auto"><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div><input type="text" placeholder="Search products…"></div></div>
+        <table><thead><tr><th class="td-check"><input type="checkbox" class="cb"></th><th>Product</th><th>Category</th><th>Status</th><th>Stock</th><th>Price</th><th></th></tr></thead><tbody id="products-tbody"></tbody></table>
+        <div class="table-footer"><div class="tf-info">Showing <strong>1–6</strong> of 164 results</div><div class="tf-pages"><button class="page-btn current">1</button><button class="page-btn">2</button></div></div>
+      </div>
+    </section>
+
+    <!-- INVOICES -->
+    <section class="section" id="sec-invoices">
+      <div class="page-header"><div><div class="page-title">Invoices</div><div class="page-sub">Billing and invoicing management.</div></div><button class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>New Invoice</button></div>
+      <div class="stats-grid" style="margin-bottom:24px">
+        <div class="stat-card"><div class="stat-header"><span class="stat-label">Outstanding</span><div class="stat-icon orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div></div><div class="stat-value">$12,840</div><div class="stat-trend trend-neutral"><span>14 invoices pending</span></div></div>
+        <div class="stat-card"><div class="stat-header"><span class="stat-label">Paid This Month</span><div class="stat-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div></div><div class="stat-value">$64,220</div><div class="stat-trend trend-up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg><span>+9.2% vs last month</span></div></div>
+        <div class="stat-card"><div class="stat-header"><span class="stat-label">Overdue</span><div class="stat-icon purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div></div><div class="stat-value">$3,190</div><div class="stat-trend trend-down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg><span>3 overdue invoices</span></div></div>
+        <div class="stat-card"><div class="stat-header"><span class="stat-label">Avg. Payment Time</span><div class="stat-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg></div></div><div class="stat-value">7.4 days</div><div class="stat-trend trend-up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg><span>Faster than avg</span></div></div>
+      </div>
+      <div class="empty-state" style="background:#fff;border:1px solid #e5e7eb;border-radius:12px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+        <h3>Invoice List</h3>
+        <p>All invoices would appear in a full table below.</p>
+        <button class="btn btn-primary">View All Invoices</button>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="section" id="sec-settings">
+      <div class="page-header"><div><div class="page-title">Settings</div><div class="page-sub">Manage your account and application preferences.</div></div></div>
+      <div class="settings-section">
+        <div class="settings-section-header"><h3>Profile Information</h3><p>Update your personal details and public profile.</p></div>
+        <div class="settings-body">
+          <div class="form-row"><div class="form-group"><label>First Name</label><input type="text" value="James" /></div><div class="form-group"><label>Last Name</label><input type="text" value="Doe" /></div></div>
+          <div class="form-row"><div class="form-group"><label>Email Address</label><input type="email" value="james.doe@company.com" /></div><div class="form-group"><label>Phone Number</label><input type="tel" placeholder="+1 (555) 000-0000" /></div></div>
+          <div class="form-row single"><div class="form-group"><label>Bio</label><textarea placeholder="Write a short bio..."></textarea></div></div>
+        </div>
+        <div class="settings-footer"><button class="btn btn-secondary">Discard</button><button class="btn btn-primary">Save Changes</button></div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-section-header"><h3>Notifications</h3><p>Choose what notifications you want to receive.</p></div>
+        <div class="toggle-row"><div class="toggle-info"><div class="ti-title">Email Notifications</div><div class="ti-desc">Receive important updates via email</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+        <div class="toggle-row"><div class="toggle-info"><div class="ti-title">Order Alerts</div><div class="ti-desc">Get notified when a new order is placed</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+        <div class="toggle-row"><div class="toggle-info"><div class="ti-title">Marketing Emails</div><div class="ti-desc">Receive promotions and product updates</div></div><label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label></div>
+        <div class="toggle-row"><div class="toggle-info"><div class="ti-title">Security Alerts</div><div class="ti-desc">Get alerts for suspicious activity</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-section-header"><h3>Security</h3><p>Manage your password and two-factor authentication.</p></div>
+        <div class="settings-body">
+          <div class="form-row"><div class="form-group"><label>Current Password</label><input type="password" placeholder="••••••••" /></div><div class="form-group"><label>New Password</label><input type="password" placeholder="••••••••" /></div></div>
+          <div class="form-row single"><div class="form-group"><label>Confirm New Password</label><input type="password" placeholder="••••••••" /></div></div>
+        </div>
+        <div class="settings-footer"><button class="btn btn-primary">Update Password</button></div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+const orders=[
+  {id:'#ORD-8821',customer:'Sophia Williams',email:'s.williams@mail.com',status:'active',statusLabel:'Completed',product:'Pro Plan — Annual',amount:'$299.00',date:'Jul 8, 2025',color:'#ea580c'},
+  {id:'#ORD-8820',customer:'Liam Johnson',email:'l.johnson@mail.com',status:'pending',statusLabel:'Processing',product:'Starter Plan',amount:'$49.00',date:'Jul 8, 2025',color:'#3b82f6'},
+  {id:'#ORD-8819',customer:'Emma Davis',email:'e.davis@company.io',status:'active',statusLabel:'Completed',product:'Enterprise Suite',amount:'$1,299.00',date:'Jul 7, 2025',color:'#22c55e'},
+  {id:'#ORD-8818',customer:'Noah Martinez',email:'n.martinez@gmail.com',status:'blocked',statusLabel:'Cancelled',product:'Pro Plan — Monthly',amount:'$29.00',date:'Jul 7, 2025',color:'#a855f7'},
+  {id:'#ORD-8817',customer:'Ava Thompson',email:'ava.t@company.com',status:'pending',statusLabel:'Processing',product:'Business Plan',amount:'$149.00',date:'Jul 6, 2025',color:'#f59e0b'},
+  {id:'#ORD-8816',customer:'William Garcia',email:'w.garcia@work.net',status:'active',statusLabel:'Completed',product:'Pro Plan — Annual',amount:'$299.00',date:'Jul 6, 2025',color:'#06b6d4'},
+  {id:'#ORD-8815',customer:'Isabella Lee',email:'isa.lee@mail.com',status:'inactive',statusLabel:'Refunded',product:'Starter Plan',amount:'$49.00',date:'Jul 5, 2025',color:'#ec4899'},
+  {id:'#ORD-8814',customer:'James Wilson',email:'j.wilson@corp.com',status:'active',statusLabel:'Completed',product:'Enterprise Suite',amount:'$1,299.00',date:'Jul 5, 2025',color:'#8b5cf6'},
+];
+
+function initials(n){return n.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase()}
+function statusBadge(s,l){const m={active:'status-active',inactive:'status-inactive',pending:'status-pending',blocked:'status-blocked'};return`<span class="status-badge ${m[s]||'status-inactive'}"><span class="dot"></span>${l}</span>`}
+function actionBtns(){return`<div class="td-actions"><button class="act-btn" title="View"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="act-btn" title="Edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button><button class="act-btn danger" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg></button></div>`}
+
+function renderOrdersTable(id){
+  const t=document.getElementById(id);if(!t)return;
+  t.innerHTML=orders.map(o=>`<tr><td class="td-check"><input type="checkbox" class="cb"></td><td style="font-weight:500;color:#111827;font-family:monospace;font-size:12.5px">${o.id}</td><td><div class="td-user"><div class="td-avatar" style="background:${o.color}">${initials(o.customer)}</div><div><div class="td-name">${o.customer}</div><div class="td-email">${o.email}</div></div></div></td><td>${statusBadge(o.status,o.statusLabel)}</td><td style="font-size:13px;color:#374151">${o.product}</td><td class="td-amount">${o.amount}</td><td style="font-size:12.5px;color:#9ca3af">${o.date}</td><td>${actionBtns()}</td></tr>`).join('');
+}
+
+const customers=[
+  {name:'Sophia Williams',email:'s.williams@mail.com',status:'active',orders:12,ltv:'$3,480',joined:'Jan 12, 2024',color:'#ea580c'},
+  {name:'Liam Johnson',email:'l.johnson@mail.com',status:'pending',orders:3,ltv:'$147',joined:'Mar 5, 2025',color:'#3b82f6'},
+  {name:'Emma Davis',email:'e.davis@company.io',status:'active',orders:28,ltv:'$18,240',joined:'Aug 20, 2023',color:'#22c55e'},
+  {name:'Noah Martinez',email:'n.martinez@gmail.com',status:'blocked',orders:1,ltv:'$29',joined:'Jun 30, 2025',color:'#a855f7'},
+  {name:'Ava Thompson',email:'ava.t@company.com',status:'active',orders:7,ltv:'$2,090',joined:'Nov 14, 2024',color:'#f59e0b'},
+  {name:'William Garcia',email:'w.garcia@work.net',status:'inactive',orders:5,ltv:'$745',joined:'Dec 1, 2023',color:'#06b6d4'},
+];
+
+function renderCustomers(){
+  const t=document.getElementById('customers-tbody');if(!t)return;
+  t.innerHTML=customers.map(c=>`<tr><td class="td-check"><input type="checkbox" class="cb"></td><td><div class="td-user"><div class="td-avatar" style="background:${c.color}">${initials(c.name)}</div><div><div class="td-name">${c.name}</div><div class="td-email">${c.email}</div></div></div></td><td>${statusBadge(c.status,c.status.charAt(0).toUpperCase()+c.status.slice(1))}</td><td style="font-size:13px;font-weight:500;color:#111827">${c.orders}</td><td class="td-amount">${c.ltv}</td><td style="font-size:12.5px;color:#9ca3af">${c.joined}</td><td>${actionBtns()}</td></tr>`).join('');
+}
+
+const products=[
+  {name:'Pro Plan Annual',cat:'Subscription',status:'active',stock:'∞',price:'$299.00',color:'#ea580c'},
+  {name:'Enterprise Suite',cat:'Subscription',status:'active',stock:'∞',price:'$1,299.00',color:'#3b82f6'},
+  {name:'Wireless Headset X1',cat:'Hardware',status:'active',stock:142,price:'$199.00',color:'#22c55e'},
+  {name:'Mechanical Keyboard Pro',cat:'Hardware',status:'inactive',stock:0,price:'$149.00',color:'#a855f7'},
+  {name:'USB-C Hub 7-in-1',cat:'Accessories',status:'active',stock:78,price:'$59.00',color:'#f59e0b'},
+  {name:'Starter Plan Monthly',cat:'Subscription',status:'pending',stock:'∞',price:'$49.00',color:'#ec4899'},
+];
+
+function renderProducts(){
+  const t=document.getElementById('products-tbody');if(!t)return;
+  t.innerHTML=products.map(p=>`<tr><td class="td-check"><input type="checkbox" class="cb"></td><td><div style="font-weight:500;font-size:13px;color:#111827">${p.name}</div></td><td><span style="background:#f3f4f6;color:#6b7280;font-size:11.5px;padding:2px 8px;border-radius:99px">${p.cat}</span></td><td>${statusBadge(p.status,p.status.charAt(0).toUpperCase()+p.status.slice(1))}</td><td style="font-size:13px;color:#374151">${p.stock}</td><td class="td-amount">${p.price}</td><td>${actionBtns()}</td></tr>`).join('');
+}
+
+const barData=[{m:'Jan',v:42},{m:'Feb',v:58},{m:'Mar',v:51},{m:'Apr',v:73},{m:'May',v:67},{m:'Jun',v:88},{m:'Jul',v:84}];
+function renderBarChart(){
+  const w=document.getElementById('bar-chart'),l=document.getElementById('bar-labels');if(!w)return;
+  const mx=Math.max(...barData.map(d=>d.v));
+  w.innerHTML=barData.map((d,i)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center"><div class="mini-bar ${i===barData.length-1?'highlight':''}" style="height:${Math.round(d.v/mx*100)}%;width:100%;min-height:6px"></div></div>`).join('');
+  l.innerHTML=barData.map(d=>`<div class="mini-bar-label" style="flex:1">${d.m}</div>`).join('');
+}
+
+const activityItems=[
+  {icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>`,bg:'#fff7ed',c:'#ea580c',title:'New order placed — #ORD-8821',sub:'Sophia Williams · Pro Plan Annual · $299.00',time:'2m ago'},
+  {icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="23" y1="11" x2="17" y2="11"/><line x1="20" y1="8" x2="20" y2="14"/></svg>`,bg:'#f0fdf4',c:'#16a34a',title:'New customer registered',sub:'Liam Johnson created an account',time:'18m ago'},
+  {icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>`,bg:'#eff6ff',c:'#3b82f6',title:'Invoice #INV-441 paid',sub:'Emma Davis · $1,299.00 received',time:'1h ago'},
+  {icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,bg:'#fef3c7',c:'#d97706',title:'Low stock alert — USB-C Hub',sub:'Only 12 units remaining in inventory',time:'3h ago'},
+  {icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17,1 21,5 17,9"/><path d="M3 11V9a4 4 0 014-4h14"/></svg>`,bg:'#faf5ff',c:'#a855f7',title:'Order #ORD-8818 refunded',sub:'Noah Martinez · $29.00 refunded',time:'5h ago'},
+];
+
+function renderActivity(){
+  const l=document.getElementById('activity-list');if(!l)return;
+  l.innerHTML=activityItems.map(a=>`<div class="act-item"><div class="act-icon" style="background:${a.bg};color:${a.c}">${a.icon}</div><div class="act-body"><div class="ab-title">${a.title}</div><div class="ab-sub">${a.sub}</div></div><div class="act-time">${a.time}</div></div>`).join('');
+}
+
+const navMap={dashboard:'Dashboard',analytics:'Analytics',orders:'Orders',customers:'Customers',products:'Products',invoices:'Invoices',settings:'Settings'};
+document.querySelectorAll('.nav-item[data-section]').forEach(link=>{
+  link.addEventListener('click',function(){
+    const t=this.dataset.section;
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+    this.classList.add('active');
+    document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+    const sec=document.getElementById('sec-'+t);
+    if(sec)sec.classList.add('active');
+    document.getElementById('bc-active').textContent=navMap[t]||t;
+    if(t==='orders')renderOrdersTable('orders-tbody-2');
+    if(t==='customers')renderCustomers();
+    if(t==='products')renderProducts();
+  });
+});
+
+renderOrdersTable('orders-tbody');
+renderBarChart();
+renderActivity();
+</script>
+</body>
+</html>
