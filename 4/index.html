@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#fafafa;
+  --surface:#ffffff;
+  --accent:#e05c00;
+  --accent-dim:#fff3ec;
+  --accent-ring:rgba(224,92,0,.14);
+  --text-1:#0f0f0f;
+  --text-2:#5a5a5a;
+  --text-3:#9a9a9a;
+  --line:#ebebeb;
+  --line-2:#f2f2f2;
+  --sidebar:232px;
+  --topbar:56px;
+  --r:5px;
+  --r-sm:3px;
+  --mono:'Geist Mono',monospace;
+  --sans:'Geist',system-ui,sans-serif;
+}
+html,body{height:100%;font-family:var(--sans);background:var(--bg);color:var(--text-1);font-size:13.5px;line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,input,select,textarea{font-family:var(--sans);font-size:13.5px;color:var(--text-1)}
+a{text-decoration:none;color:inherit}
+
+.shell{display:flex;height:100vh;overflow:hidden}
+
+/* ── sidebar ── */
+.sidebar{width:var(--sidebar);flex-shrink:0;background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow-y:auto}
+.sidebar::-webkit-scrollbar{width:0}
+.sidebar-top{height:var(--topbar);padding:0 1rem;display:flex;align-items:center;gap:.625rem;border-bottom:1px solid var(--line);flex-shrink:0}
+.logomark{width:24px;height:24px;background:var(--text-1);border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logomark svg{width:12px;height:12px;fill:var(--surface)}
+.logo-word{font-size:13.5px;font-weight:600;letter-spacing:-.25px}
+.logo-env{margin-left:auto;font-size:10px;font-weight:500;padding:2px 5px;border-radius:var(--r-sm);background:var(--line-2);color:var(--text-3);font-family:var(--mono)}
+.sidebar-body{padding:.5rem 0;flex:1}
+.ng-label{font-size:10px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.1em;padding:.5rem 1rem .25rem;display:block}
+.nav-btn{display:flex;align-items:center;gap:.5rem;width:100%;padding:.4rem 1rem;font-size:13px;font-weight:500;color:var(--text-2);background:none;border:none;cursor:pointer;text-align:left;transition:color .1s,background .1s;position:relative}
+.nav-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.6;flex-shrink:0;opacity:.7;transition:opacity .1s}
+.nav-btn:hover{color:var(--text-1);background:var(--line-2)}
+.nav-btn:hover svg{opacity:1}
+.nav-btn.active{color:var(--text-1);font-weight:600;background:var(--line-2)}
+.nav-btn.active svg{opacity:1}
+.nav-btn.active::before{content:'';position:absolute;left:0;top:6px;bottom:6px;width:2px;background:var(--accent);border-radius:0 1px 1px 0}
+.nav-parent{display:flex;align-items:center;gap:.5rem;width:100%;padding:.4rem 1rem;font-size:13px;font-weight:500;color:var(--text-2);background:none;border:none;cursor:pointer;text-align:left;transition:color .1s,background .1s}
+.nav-parent svg.ni{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.6;flex-shrink:0;opacity:.7}
+.nav-parent:hover{color:var(--text-1);background:var(--line-2)}
+.nav-parent.open{color:var(--text-1)}
+.nav-parent .chev{margin-left:auto;width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.75;opacity:.4;transition:transform .18s}
+.nav-parent.open .chev{transform:rotate(90deg);opacity:.6}
+.nav-sub{overflow:hidden;max-height:0;transition:max-height .2s ease}
+.nav-sub.open{max-height:120px}
+.nav-subitem{display:flex;align-items:center;gap:.5rem;width:100%;padding:.35rem 1rem .35rem 2.25rem;font-size:12.5px;font-weight:500;color:var(--text-3);background:none;border:none;cursor:pointer;text-align:left;transition:color .1s}
+.nav-subitem::before{content:'';width:4px;height:4px;border-radius:50%;background:currentColor;flex-shrink:0;opacity:.6}
+.nav-subitem:hover{color:var(--text-2)}
+.nav-subitem.active{color:var(--accent);font-weight:600}
+.nav-subitem.active::before{opacity:1}
+.sidebar-foot{border-top:1px solid var(--line);padding:.75rem 1rem;flex-shrink:0;display:flex;align-items:center;gap:.625rem}
+.foot-avi{width:26px;height:26px;border-radius:50%;background:var(--text-1);display:flex;align-items:center;justify-content:center;color:var(--surface);font-size:9.5px;font-weight:600;flex-shrink:0}
+.foot-name{font-size:12.5px;font-weight:500}
+.foot-role{font-size:11px;color:var(--text-3)}
+.foot-more{margin-left:auto;width:24px;height:24px;border:1px solid var(--line);border-radius:var(--r-sm);background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-3);transition:all .1s}
+.foot-more:hover{background:var(--line-2);color:var(--text-1)}
+.foot-more svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.75}
+
+/* ── main ── */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:var(--topbar);background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 1.5rem;gap:.75rem;flex-shrink:0}
+.breadcrumb{display:flex;align-items:center;gap:.375rem;font-size:12.5px;color:var(--text-3);flex:1;min-width:0}
+.breadcrumb .sep{opacity:.4}
+.breadcrumb .cur{color:var(--text-1);font-weight:500}
+.breadcrumb svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.75}
+.search-box{position:relative}
+.search-box svg{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:13px;height:13px;stroke:var(--text-3);fill:none;stroke-width:1.75;pointer-events:none}
+.search-box input{width:200px;height:30px;padding:0 .75rem 0 1.875rem;border:1px solid var(--line);border-radius:var(--r);font-size:12.5px;color:var(--text-1);background:var(--bg);outline:none;transition:all .15s}
+.search-box input::placeholder{color:var(--text-3)}
+.search-box input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring);background:var(--surface);width:240px}
+.tb-icon{width:30px;height:30px;border-radius:var(--r);border:1px solid var(--line);background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-3);transition:all .1s;position:relative}
+.tb-icon:hover{background:var(--line-2);color:var(--text-1)}
+.tb-icon svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.75}
+.notif-pip{position:absolute;top:7px;right:7px;width:5px;height:5px;border-radius:50%;background:var(--accent);border:1.5px solid var(--surface)}
+.avi{width:28px;height:28px;border-radius:50%;background:var(--text-1);display:flex;align-items:center;justify-content:center;color:var(--surface);font-size:10px;font-weight:600;cursor:pointer;flex-shrink:0;box-shadow:0 0 0 2px var(--surface),0 0 0 3px var(--line)}
+
+/* ── page ── */
+.page{flex:1;overflow-y:auto;padding:1.5rem}
+.page::-webkit-scrollbar{width:4px}
+.page::-webkit-scrollbar-thumb{background:var(--line);border-radius:2px}
+section{display:none}
+section.active{display:block;animation:up .15s ease}
+@keyframes up{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.375rem;gap:1rem}
+.ph-l .pt{font-size:15px;font-weight:600;letter-spacing:-.3px}
+.ph-l .ps{font-size:12.5px;color:var(--text-3);margin-top:2px}
+.ph-r{display:flex;align-items:center;gap:.5rem;flex-shrink:0}
+
+/* ── buttons ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 .75rem;height:30px;border-radius:var(--r);font-size:12.5px;font-weight:500;font-family:var(--sans);border:1px solid transparent;outline:none;cursor:pointer;transition:all .1s;white-space:nowrap;line-height:1}
+.btn:focus{box-shadow:0 0 0 3px var(--accent-ring)}
+.btn svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
+.btn-p{background:var(--text-1);color:var(--surface);border-color:var(--text-1)}
+.btn-p:hover{background:#2a2a2a}
+.btn-s{background:var(--surface);color:var(--text-2);border-color:var(--line)}
+.btn-s:hover{background:var(--line-2);color:var(--text-1)}
+.btn-g{background:none;color:var(--text-3);border-color:transparent;padding:0 .5rem}
+.btn-g:hover{background:var(--line-2);color:var(--text-1)}
+
+/* ── tags ── */
+.tag{display:inline-flex;align-items:center;padding:1.5px 6px;border-radius:var(--r-sm);font-size:11px;font-weight:600;line-height:1.6;white-space:nowrap}
+.tg{background:#f0fdf4;color:#16a34a;border:1px solid #dcfce7}
+.to{background:#fff7ed;color:#ea580c;border:1px solid #fed7aa}
+.tr{background:#fef2f2;color:#dc2626;border:1px solid #fecaca}
+.tb{background:#eff6ff;color:#2563eb;border:1px solid #dbeafe}
+.tgr{background:#f9fafb;color:#374151;border:1px solid var(--line)}
+.tp{background:#faf5ff;color:#7c3aed;border:1px solid #e9d5ff}
+
+/* ── card ── */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.ch{padding:.875rem 1.125rem;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.ch-title{font-size:13px;font-weight:600}
+.ch-sub{font-size:11.5px;color:var(--text-3);margin-top:1px}
+
+/* ═══ DASHBOARD ═══ */
+.m4{display:grid;grid-template-columns:repeat(4,1fr);gap:.875rem;margin-bottom:.875rem}
+.mc{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:1.125rem}
+.mc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:.875rem}
+.mc-ico{width:28px;height:28px;border-radius:var(--r-sm);background:var(--accent-dim);display:flex;align-items:center;justify-content:center}
+.mc-ico svg{width:13px;height:13px;stroke:var(--accent);fill:none;stroke-width:1.75}
+.mc-d{font-size:11px;font-weight:600;font-family:var(--mono);padding:2px 5px;border-radius:var(--r-sm);display:flex;align-items:center;gap:2px}
+.mc-d svg{width:9px;height:9px;stroke:currentColor;fill:none;stroke-width:2.5}
+.mc-d.pos{background:#f0fdf4;color:#15803d}
+.mc-d.neg{background:#fef2f2;color:#dc2626}
+.mc-lbl{font-size:11.5px;color:var(--text-3);font-weight:500;margin-bottom:3px}
+.mc-val{font-size:20px;font-weight:600;letter-spacing:-.5px;font-family:var(--mono);line-height:1}
+.mc-foot{font-size:11px;color:var(--text-3);margin-top:.375rem}
+.dg{display:grid;grid-template-columns:1fr 288px;gap:.875rem;margin-bottom:.875rem}
+.chart-wrap{padding:1.125rem}
+.chart-bars{height:160px;display:flex;align-items:flex-end;gap:4px}
+.bcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%}
+.btrack{flex:1;width:100%;display:flex;align-items:flex-end;gap:1px}
+.bfill{width:100%;border-radius:2px 2px 0 0;cursor:pointer;transition:opacity .15s;min-height:3px}
+.bfill:hover{opacity:.75}
+.blabel{font-size:9.5px;color:var(--text-3);font-family:var(--mono)}
+.cl{display:flex;gap:.75rem}
+.cli{display:flex;align-items:center;gap:4px;font-size:11.5px;color:var(--text-3)}
+.cld{width:6px;height:6px;border-radius:50%}
+.tp-row{display:flex;align-items:center;justify-content:space-between;padding:.625rem 1.125rem;border-bottom:1px solid var(--line)}
+.tp-row:last-child{border-bottom:none}
+.tp-name{font-size:12.5px}
+.tp-val{font-size:12px;font-weight:600;font-family:var(--mono)}
+.dr{display:grid;grid-template-columns:1fr 1fr;gap:.875rem}
+.act-item{display:flex;align-items:flex-start;gap:.625rem;padding:.625rem 1.125rem;border-bottom:1px solid var(--line);transition:background .1s}
+.act-item:last-child{border-bottom:none}
+.act-item:hover{background:var(--bg)}
+.act-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.act-txt{font-size:12.5px;line-height:1.4}
+.act-meta{display:flex;align-items:center;gap:.375rem;margin-top:2px}
+.act-time{font-size:11px;color:var(--text-3)}
+.donut-wrap{display:flex;align-items:center;justify-content:center;gap:1.25rem;padding:1.25rem}
+.d-leg{display:flex;flex-direction:column;gap:.4rem}
+.d-li{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-2)}
+.d-sw{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+.d-pct{margin-left:auto;font-size:11px;color:var(--text-3);font-family:var(--mono);min-width:28px;text-align:right}
+
+/* ═══ ORDERS ═══ */
+.toolbar{display:flex;align-items:center;gap:.5rem;padding:.875rem 1.125rem;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tsrch{position:relative}
+.tsrch svg{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:12px;height:12px;stroke:var(--text-3);fill:none;stroke-width:1.75;pointer-events:none}
+.tsrch input{width:200px;height:30px;padding:0 .75rem 0 1.75rem;border:1px solid var(--line);border-radius:var(--r);font-size:12.5px;background:var(--bg);outline:none;transition:all .15s}
+.tsrch input::placeholder{color:var(--text-3)}
+.tsrch input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring);background:var(--surface)}
+.tsel{height:30px;padding:0 1.75rem 0 .625rem;border:1px solid var(--line);border-radius:var(--r);font-size:12.5px;color:var(--text-2);background:var(--surface);outline:none;cursor:pointer;font-family:var(--sans);appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%239a9a9a' stroke-width='1.5' d='M2 4l4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .5rem center;transition:all .15s}
+.tsel:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring)}
+table{width:100%;border-collapse:collapse}
+th{padding:.5rem 1.125rem;font-size:10.5px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.08em;text-align:left;border-bottom:1px solid var(--line);background:var(--bg);white-space:nowrap}
+td{padding:.75rem 1.125rem;font-size:12.5px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--bg)}
+.oid{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--accent)}
+.cc{display:flex;align-items:center;gap:.5rem}
+.c-avi{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:700;flex-shrink:0}
+.c-name{font-size:12.5px;font-weight:500}
+.c-email{font-size:11px;color:var(--text-3)}
+.o-amt{font-family:var(--mono);font-weight:600;font-size:12.5px}
+.rbtn{width:26px;height:26px;border-radius:var(--r-sm);border:1px solid var(--line);background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-3);font-size:13px;transition:all .1s;letter-spacing:.5px}
+.rbtn:hover{background:var(--line-2);color:var(--text-1)}
+.tfoot{display:flex;align-items:center;justify-content:space-between;padding:.625rem 1.125rem;border-top:1px solid var(--line)}
+.tfoot-info{font-size:12px;color:var(--text-3)}
+.pag{display:flex;gap:.25rem}
+.pgb{width:28px;height:28px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--surface);color:var(--text-2);font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .1s;font-family:var(--mono)}
+.pgb:hover{background:var(--line-2);color:var(--text-1)}
+.pgb.on{background:var(--text-1);color:var(--surface);border-color:var(--text-1)}
+
+/* ═══ PRODUCTS ═══ */
+.pg{display:grid;grid-template-columns:repeat(4,1fr);gap:.875rem}
+.pc{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:border-color .15s}
+.pc:hover{border-color:#d0d0d0}
+.pi{height:144px;background:var(--bg);display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--line);position:relative}
+.pi svg{width:40px;height:40px;stroke:var(--line);fill:none;stroke-width:1}
+.pi-badge{position:absolute;top:8px;left:8px;font-size:10px;font-weight:600;padding:1.5px 5px;border-radius:2px}
+.pb{padding:.875rem}
+.p-cat{font-size:10px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:3px}
+.p-name{font-size:13px;font-weight:600;margin-bottom:3px;line-height:1.3}
+.p-desc{font-size:11.5px;color:var(--text-3);line-height:1.4;margin-bottom:.75rem}
+.p-foot{display:flex;align-items:center;justify-content:space-between}
+.p-price{font-size:14px;font-weight:600;font-family:var(--mono)}
+.p-was{font-size:11px;font-weight:400;color:var(--text-3);text-decoration:line-through;margin-left:3px;font-family:var(--sans)}
+.p-menu{width:26px;height:26px;border-radius:var(--r-sm);border:1px solid var(--line);background:none;color:var(--text-3);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .1s;font-size:13px;letter-spacing:.5px}
+.p-menu:hover{background:var(--line-2);color:var(--text-1)}
+.stk{margin-top:.625rem}
+.stk-top{display:flex;justify-content:space-between;font-size:10.5px;color:var(--text-3);margin-bottom:3px}
+.stk-track{height:2px;background:var(--line);border-radius:2px;overflow:hidden}
+.stk-fill{height:100%;border-radius:2px;background:var(--text-1)}
+
+/* ═══ SETTINGS ═══ */
+.sl{display:grid;grid-template-columns:172px 1fr;gap:.875rem}
+.s-nav{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:.375rem 0;height:fit-content}
+.snb{display:flex;align-items:center;gap:.5rem;width:100%;padding:.4rem .875rem;font-size:12.5px;font-weight:500;color:var(--text-2);background:none;border:none;cursor:pointer;text-align:left;transition:all .1s}
+.snb svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.6;flex-shrink:0;opacity:.7}
+.snb:hover{background:var(--line-2);color:var(--text-1)}
+.snb.on{color:var(--text-1);background:var(--line-2);font-weight:600}
+.snb.on svg{opacity:1}
+.s-panels{display:flex;flex-direction:column;gap:.875rem}
+.scard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.sc-head{padding:.875rem 1.125rem;border-bottom:1px solid var(--line)}
+.sc-title{font-size:13px;font-weight:600}
+.sc-sub{font-size:11.5px;color:var(--text-3);margin-top:1px}
+.sc-body{padding:1.125rem;display:flex;flex-direction:column;gap:.875rem}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:.875rem}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fl{font-size:12px;font-weight:500}
+.fh{font-size:11px;color:var(--text-3);margin-top:1px}
+.fi{height:34px;padding:0 .75rem;border:1px solid var(--line);border-radius:var(--r);font-size:13px;background:var(--surface);outline:none;width:100%;transition:all .15s;font-family:var(--sans)}
+.fi:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring)}
+.fi::placeholder{color:var(--text-3)}
+.fsel{height:34px;padding:0 2rem 0 .75rem;border:1px solid var(--line);border-radius:var(--r);font-size:13px;background:var(--surface);outline:none;cursor:pointer;font-family:var(--sans);appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%239a9a9a' stroke-width='1.5' d='M2 4l4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .625rem center;width:100%;transition:all .15s}
+.fsel:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring)}
+.ftarea{padding:.625rem .75rem;border:1px solid var(--line);border-radius:var(--r);font-size:13px;background:var(--surface);outline:none;width:100%;resize:vertical;line-height:1.5;font-family:var(--sans);transition:all .15s}
+.ftarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring)}
+.tgl-row{display:flex;align-items:center;justify-content:space-between;padding:.75rem 1.125rem;border-bottom:1px solid var(--line)}
+.tgl-row:last-child{border-bottom:none}
+.tgl-lbl{font-size:13px;font-weight:500}
+.tgl-desc{font-size:11.5px;color:var(--text-3);margin-top:1px}
+.tgl{position:relative;width:36px;height:20px;flex-shrink:0}
+.tgl input{position:absolute;opacity:0;width:0;height:0}
+.tgl-t{position:absolute;inset:0;background:var(--line);border-radius:20px;cursor:pointer;transition:background .18s;border:1px solid var(--line)}
+.tgl input:checked+.tgl-t{background:var(--text-1);border-color:var(--text-1)}
+.tgl-k{position:absolute;top:2.5px;left:2.5px;width:15px;height:15px;background:var(--surface);border-radius:50%;box-shadow:0 1px 2px rgba(0,0,0,.12);transition:transform .18s;pointer-events:none}
+.tgl input:checked~.tgl-k{transform:translateX(16px)}
+.tgl input:focus+.tgl-t{box-shadow:0 0 0 3px var(--accent-ring)}
+.sc-foot{display:flex;justify-content:flex-end;gap:.5rem;padding:.75rem 1.125rem;border-top:1px solid var(--line)}
+.avi-row{display:flex;align-items:center;gap:.875rem}
+.avi-lg{width:44px;height:44px;border-radius:50%;background:var(--text-1);display:flex;align-items:center;justify-content:center;color:var(--surface);font-size:14px;font-weight:600;flex-shrink:0}
+.avi-name{font-size:13.5px;font-weight:600}
+.avi-email{font-size:12px;color:var(--text-3);margin-top:1px}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ═══════════════════════ SIDEBAR ═══════════════════════ -->
+<aside class="sidebar">
+  <div class="sidebar-top">
+    <div class="logomark">
+      <svg viewBox="0 0 12 12"><rect x="1" y="1" width="4" height="4"/><rect x="7" y="1" width="4" height="4"/><rect x="1" y="7" width="4" height="4"/><rect x="7" y="7" width="4" height="4"/></svg>
+    </div>
+    <span class="logo-word">Apex</span>
+    <span class="logo-env">prod</span>
+  </div>
+
+  <div class="sidebar-body">
+    <div style="margin-bottom:.25rem">
+      <span class="ng-label">Overview</span>
+      <button class="nav-btn active" data-target="dashboard-section">
+        <svg viewBox="0 0 14 14"><rect x="1" y="1" width="5" height="5" rx="1"/><rect x="8" y="1" width="5" height="5" rx="1"/><rect x="1" y="8" width="5" height="5" rx="1"/><rect x="8" y="8" width="5" height="5" rx="1"/></svg>
+        Dashboard
+      </button>
+    </div>
+
+    <div style="margin-bottom:.25rem">
+      <span class="ng-label">Commerce</span>
+      <button class="nav-parent open" id="ep">
+        <svg class="ni" viewBox="0 0 14 14"><path d="M1 2h1.5l2 6.5h6l1.5-4.5H4"/><circle cx="6" cy="11.5" r="1"/><circle cx="10.5" cy="11.5" r="1"/></svg>
+        E-Commerce
+        <svg class="chev" viewBox="0 0 12 12"><path d="M4 2l4 4-4 4"/></svg>
+      </button>
+      <div class="nav-sub open" id="es">
+        <button class="nav-subitem" data-target="orders-section">Orders</button>
+        <button class="nav-subitem" data-target="products-section">Products</button>
+      </div>
+    </div>
+
+    <div>
+      <span class="ng-label">System</span>
+      <button class="nav-btn" data-target="settings-section">
+        <svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="2"/><path d="M7 1v1.5M7 11.5V13M1 7h1.5M11.5 7H13M2.9 2.9l1.1 1.1M10 10l1.1 1.1M2.9 11.1L4 10M10 4l1.1-1.1"/></svg>
+        Settings
+      </button>
+    </div>
+  </div>
+
+  <div class="sidebar-foot">
+    <div class="foot-avi">AK</div>
+    <div>
+      <div class="foot-name">Admin Kasim</div>
+      <div class="foot-role">Super Admin</div>
+    </div>
+    <button class="foot-more">
+      <svg viewBox="0 0 12 12"><circle cx="6" cy="2.5" r=".75"/><circle cx="6" cy="6" r=".75"/><circle cx="6" cy="9.5" r=".75"/></svg>
+    </button>
+  </div>
+</aside>
+
+<!-- ═══════════════════════ MAIN ═══════════════════════ -->
+<div class="main">
+  <header class="topbar">
+    <nav class="breadcrumb" id="bc">
+      <svg viewBox="0 0 14 14"><path d="M1.5 6.5L7 2l5.5 4.5V12a.5.5 0 01-.5.5H9V9H5v3.5H2a.5.5 0 01-.5-.5V6.5z"/></svg>
+      <span class="sep">/</span><span class="cur">Dashboard</span>
+    </nav>
+    <div style="display:flex;align-items:center;gap:.5rem">
+      <div class="search-box">
+        <svg viewBox="0 0 14 14"><circle cx="6" cy="6" r="4"/><path d="M9.5 9.5l3 3"/></svg>
+        <input type="text" placeholder="Search…"/>
+      </div>
+      <button class="tb-icon">
+        <svg viewBox="0 0 14 14"><path d="M7 1a3.5 3.5 0 013.5 3.5V8l1.5 2H2L3.5 8V4.5A3.5 3.5 0 017 1zM5 10.5a2 2 0 004 0"/></svg>
+        <span class="notif-pip"></span>
+      </button>
+      <div class="avi">AK</div>
+    </div>
+  </header>
+
+  <div class="page">
+
+    <!-- ══════ DASHBOARD ══════ -->
+    <section id="dashboard-section" class="active">
+      <div class="ph">
+        <div class="ph-l"><div class="pt">Dashboard</div><div class="ps">Good morning — here's your business overview.</div></div>
+        <div class="ph-r">
+          <button class="btn btn-s"><svg viewBox="0 0 12 12"><rect x=".5" y="2" width="11" height="9" rx="1"/><path d=".5 5h11M4 2V.5M8 2V.5"/></svg>Jun 2024</button>
+          <button class="btn btn-p"><svg viewBox="0 0 12 12"><path d="M2 2.5h8M2 6h8M2 9.5h5"/></svg>Export</button>
+        </div>
+      </div>
+
+      <div class="m4">
+        <div class="mc">
+          <div class="mc-top"><div class="mc-ico"><svg viewBox="0 0 13 13"><path d="M1 9l3-3.5 2.5 2.5L10 3.5"/></svg></div><span class="mc-d pos"><svg viewBox="0 0 9 9"><path d="M1.5 6.5l2-3 2 3"/></svg>12.4%</span></div>
+          <div class="mc-lbl">Total Revenue</div><div class="mc-val">$48,295</div><div class="mc-foot">+$5,355 from last month</div>
+        </div>
+        <div class="mc">
+          <div class="mc-top"><div class="mc-ico"><svg viewBox="0 0 13 13"><circle cx="6.5" cy="4.5" r="2.5"/><path d="M1.5 12c0-2.76 2.24-5 5-5s5 2.24 5 5"/></svg></div><span class="mc-d pos"><svg viewBox="0 0 9 9"><path d="M1.5 6.5l2-3 2 3"/></svg>8.1%</span></div>
+          <div class="mc-lbl">New Customers</div><div class="mc-val">1,842</div><div class="mc-foot">+139 from last month</div>
+        </div>
+        <div class="mc">
+          <div class="mc-top"><div class="mc-ico"><svg viewBox="0 0 13 13"><path d="M1 1.5h1.5l1.75 6h5.75l1.5-4.5H4"/><circle cx="5.5" cy="11" r="1"/><circle cx="10" cy="11" r="1"/></svg></div><span class="mc-d neg"><svg viewBox="0 0 9 9"><path d="M1.5 2.5l2 3 2-3"/></svg>2.3%</span></div>
+          <div class="mc-lbl">Orders Placed</div><div class="mc-val">3,671</div><div class="mc-foot">−87 from last month</div>
+        </div>
+        <div class="mc">
+          <div class="mc-top"><div class="mc-ico"><svg viewBox="0 0 13 13"><path d="M6.5 1.5v10M4.5 4h3.5a1.75 1.75 0 010 3.5H4.5M4.5 7.5H8a1.75 1.75 0 010 3.5H4.5"/></svg></div><span class="mc-d pos"><svg viewBox="0 0 9 9"><path d="M1.5 6.5l2-3 2 3"/></svg>5.7%</span></div>
+          <div class="mc-lbl">Avg. Order Value</div><div class="mc-val">$131</div><div class="mc-foot">+$7 from last month</div>
+        </div>
+      </div>
+
+      <div class="dg">
+        <div class="card">
+          <div class="ch">
+            <div><div class="ch-title">Revenue Overview</div><div class="ch-sub">Monthly performance — 2024</div></div>
+            <div class="cl">
+              <div class="cli"><div class="cld" style="background:var(--text-1)"></div>Revenue</div>
+              <div class="cli"><div class="cld" style="background:var(--line)"></div>Target</div>
+            </div>
+          </div>
+          <div class="chart-wrap"><div class="chart-bars" id="bc-chart"></div></div>
+        </div>
+        <div class="card">
+          <div class="ch"><div><div class="ch-title">Top Products</div><div class="ch-sub">By revenue, June</div></div></div>
+          <div class="tp-row"><span class="tp-name">Wireless Headphones Pro</span><span class="tp-val">$9,210</span></div>
+          <div class="tp-row"><span class="tp-name">Mechanical Keyboard X</span><span class="tp-val">$7,840</span></div>
+          <div class="tp-row"><span class="tp-name">USB-C Hub 7-in-1</span><span class="tp-val">$6,390</span></div>
+          <div class="tp-row"><span class="tp-name">Ergonomic Mouse M1</span><span class="tp-val">$4,720</span></div>
+          <div class="tp-row"><span class="tp-name">Standing Desk Pad</span><span class="tp-val">$3,100</span></div>
+        </div>
+      </div>
+
+      <div class="dr">
+        <div class="card">
+          <div class="ch"><div><div class="ch-title">Recent Activity</div><div class="ch-sub">Latest system events</div></div><button class="btn btn-g">View all →</button></div>
+          <div>
+            <div class="act-item"><div class="act-dot" style="background:var(--accent)"></div><div><div class="act-txt">New order <strong>#ORD-1048</strong> placed by Sarah Kim</div><div class="act-meta"><span class="tag to">Pending</span><span class="act-time">2 min ago</span></div></div></div>
+            <div class="act-item"><div class="act-dot" style="background:var(--text-3)"></div><div><div class="act-txt">Stock updated: <strong>Keyboard X</strong> → 42 units</div><div class="act-meta"><span class="act-time">18 min ago</span></div></div></div>
+            <div class="act-item"><div class="act-dot" style="background:#16a34a"></div><div><div class="act-txt">Order <strong>#ORD-1044</strong> marked as Delivered</div><div class="act-meta"><span class="tag tg">Delivered</span><span class="act-time">1 hr ago</span></div></div></div>
+            <div class="act-item"><div class="act-dot" style="background:#dc2626"></div><div><div class="act-txt">Payment failed on <strong>#ORD-1039</strong></div><div class="act-meta"><span class="tag tr">Failed</span><span class="act-time">3 hr ago</span></div></div></div>
+            <div class="act-item"><div class="act-dot" style="background:#2563eb"></div><div><div class="act-txt">New account: <strong>james@acme.com</strong></div><div class="act-meta"><span class="act-time">5 hr ago</span></div></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch"><div><div class="ch-title">Order Status</div><div class="ch-sub">Distribution, June 2024</div></div></div>
+          <div class="donut-wrap">
+            <svg width="108" height="108" viewBox="0 0 108 108">
+              <circle cx="54" cy="54" r="42" fill="none" stroke="var(--line)" stroke-width="14"/>
+              <circle cx="54" cy="54" r="42" fill="none" stroke="#0f0f0f" stroke-width="14" stroke-dasharray="131 133" stroke-dashoffset="0" stroke-linecap="round" transform="rotate(-90 54 54)"/>
+              <circle cx="54" cy="54" r="42" fill="none" stroke="#d4d4d4" stroke-width="14" stroke-dasharray="53 211" stroke-dashoffset="-131" stroke-linecap="round" transform="rotate(-90 54 54)"/>
+              <circle cx="54" cy="54" r="42" fill="none" stroke="#e5e5e5" stroke-width="14" stroke-dasharray="26 238" stroke-dashoffset="-184" stroke-linecap="round" transform="rotate(-90 54 54)"/>
+              <circle cx="54" cy="54" r="42" fill="none" stroke="#f0f0f0" stroke-width="14" stroke-dasharray="13 251" stroke-dashoffset="-210" stroke-linecap="round" transform="rotate(-90 54 54)"/>
+              <text x="54" y="50" text-anchor="middle" font-size="16" font-weight="600" fill="#0f0f0f" font-family="Geist Mono,monospace">3,671</text>
+              <text x="54" y="63" text-anchor="middle" font-size="9.5" fill="#9a9a9a" font-family="Geist,sans-serif">orders total</text>
+            </svg>
+            <div class="d-leg">
+              <div class="d-li"><div class="d-sw" style="background:#0f0f0f"></div>Delivered<span class="d-pct">39%</span></div>
+              <div class="d-li"><div class="d-sw" style="background:#d4d4d4"></div>Processing<span class="d-pct">16%</span></div>
+              <div class="d-li"><div class="d-sw" style="background:#e5e5e5"></div>Shipped<span class="d-pct">8%</span></div>
+              <div class="d-li"><div class="d-sw" style="background:#f0f0f0;border:1px solid #e0e0e0"></div>Cancelled<span class="d-pct">4%</span></div>
+              <div class="d-li"><div class="d-sw" style="background:var(--line);border:1px solid #d8d8d8"></div>Pending<span class="d-pct">33%</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════ ORDERS ══════ -->
+    <section id="orders-section">
+      <div class="ph">
+        <div class="ph-l"><div class="pt">Orders</div><div class="ps">Manage and track all customer orders.</div></div>
+        <div class="ph-r">
+          <button class="btn btn-s"><svg viewBox="0 0 12 12"><path d="M2 2h8M2 5.5h8M2 9h5"/></svg>Export</button>
+          <button class="btn btn-p"><svg viewBox="0 0 12 12"><path d="M6 1v10M1 6h10"/></svg>Create Order</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="toolbar">
+          <div class="tsrch">
+            <svg viewBox="0 0 14 14"><circle cx="6" cy="6" r="4"/><path d="M9.5 9.5l3 3"/></svg>
+            <input type="text" placeholder="Search orders…"/>
+          </div>
+          <select class="tsel"><option>All Status</option><option>Pending</option><option>Processing</option><option>Shipped</option><option>Delivered</option><option>Cancelled</option></select>
+          <select class="tsel"><option>All Time</option><option>Today</option><option>This Week</option><option>This Month</option></select>
+          <div style="margin-left:auto"><button class="btn btn-s"><svg viewBox="0 0 12 12"><path d="M1 3h10M3 6h6M5 9h2"/></svg>Filter</button></div>
+        </div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:36px"><input type="checkbox" style="accent-color:var(--text-1);width:13px;height:13px"/></th>
+                <th>Order</th><th>Customer</th><th>Date</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><input type="checkbox" style="accent-color:var(--text-1);width:13px;height:13px"/></td>
+                <td><span class="oid">#ORD-1048</span></td>
+                <td><div class="cc"><div class="c-avi" style="background:#fff3ec;color:#e05c00">SK</div><div><div class="c-name">Sarah Kim</div><div class="c-email">sarah@email.com</div></div></div></td>
+                <td style="color:var(--text-3);white-space:nowrap;font-size:12px">Jun 12, 2024</td>
+                <td style="color:var(--text-3)">3</td>
+                <td><span class="o-amt">$247.00</span></td>
+                <td><span class="tag tg">Paid</span></td>
+                <td><span class="tag to">Pending</span></td>
+                <td><button class="rbtn">···</button></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" style="accent-color:var(--text-1);width:13px;height:13px"/></td>
+                <td><span class="oid">#ORD-1047</span></td>
+                <td><div class="cc"><div class="c-avi" style="background:#eff6ff;color:#2563eb">JM</div><div><div class="c-name">James Miller</div><div class="c-email">james@email.com</div></div></div></td>
+                <td style="color:var(--text-3);white-space:nowrap;font-size:12px">Jun 11, 2024</td>
+                <td style="color:var(--text-3)">1</td>
+                <td><span class="o-amt">$89.00</span></td>
+                <td><span class="tag tg">Paid</span></td>
+                <td><span class="tag tb">Processing</span></td>
+                <td><button class="rbtn">···</button></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" style="accent-color:var(--text-1);width:13px;height:13px"/></td>
+                <td><span class="oid">#ORD-1046</span></td>
+                <td><div class="cc"><div class="c-avi" style="background:#f0fdf4;color:#15803d">AT</div><div><div class="c-name">Ana Torres</div><div class="c-email">ana@email.com</div></div></div></td>
+                <td style="color:var(--text-3);white-space:nowrap;font-size:12px">Jun 10, 2024</td>
+                <td style="color:var(--text-3)">5</td>
+                <td><span class="o-amt">$512.50</span></td>
+                <td><span class="tag tg">Paid</span></td>
+                <td><span class="tag tg">Delivered</span></td>
+                <td><button class="rbtn">···</button></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" style="accent-color:var(--text-1);width:13px;height:13px"/></td>
+                <td><span class="oid">#ORD-1045</span></td>
+                <td><div class="cc"><div class="c-avi" style="background:#faf5ff;color:#7c3aed">RN</div><div><div class="c-name">Ryan Nguyen</div><div class="c-email">ryan@email.com</div></div></div></td>
+                <td style="color:var(--text-3);white-space:nowrap;font-size:12px">Jun 09, 2024</td>
+                <td style="color:var(--text-3)">2</td>
+                <td><span class="o-amt">$178.00</span></td>
+                <td><span class="tag to">Pending</span></td>
+                <td><span class="tag tgr">Shipped</span></td>
+                <td><button class="rbtn">···</button></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" style="accent-color:var(--text-1);width:13px;height:13px"/></td>
+                <td><span class="oid">#ORD-1044</span></td>
+                <td><div class="cc"><div class="c-avi" style="background:#fef2f2;color:#dc2626">LP</div><div><div class="c-name">Laura Park</div><div class="c-email">laura@email.com</div></div></div></td>
+                <td style="color:var(--text-3);white-space:nowrap;font-size:12px">Jun 08, 2024</td>
+                <td style="color:var(--text-3)">1</td>
+                <td><span class="o-amt">$55.00</span></td>
+                <td><span class="tag tr">Refunded</span></td>
+                <td><span class="tag tr">Cancelled</span></td>
+                <td><button class="rbtn">···</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="tfoot">
+          <span class="tfoot-info">Showing 1–5 of 3,671 results</span>
+          <div class="pag">
+            <button class="pgb">‹</button>
+            <button class="pgb on">1</button>
+            <button class="pgb">2</button>
+            <button class="pgb">3</button>
+            <span style="display:flex;align-items:center;padding:0 3px;font-size:12px;color:var(--text-3)">…</span>
+            <button class="pgb">734</button>
+            <button class="pgb">›</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════ PRODUCTS ══════ -->
+    <section id="products-section">
+      <div class="ph">
+        <div class="ph-l"><div class="pt">Products</div><div class="ps">Manage your catalog and inventory.</div></div>
+        <div class="ph-r">
+          <button class="btn btn-s"><svg viewBox="0 0 12 12"><path d="M1 3h10M3 6h6M5 9h2"/></svg>Filter</button>
+          <button class="btn btn-p"><svg viewBox="0 0 12 12"><path d="M6 1v10M1 6h10"/></svg>Add Product</button>
+        </div>
+      </div>
+      <div class="pg">
+        <div class="pc">
+          <div class="pi">
+            <svg viewBox="0 0 40 40"><rect x="5" y="10" width="30" height="20" rx="2"/><circle cx="20" cy="20" r="5"/><path d="M13 10V8a1 1 0 011-1h12a1 1 0 011 1v2"/></svg>
+            <span class="pi-badge tag tg">In Stock</span>
+          </div>
+          <div class="pb">
+            <div class="p-cat">Audio</div>
+            <div class="p-name">Wireless Headphones Pro</div>
+            <div class="p-desc">Noise-cancelling · 30 hr battery · 40mm drivers</div>
+            <div class="p-foot"><div><span class="p-price">$149.00</span><span class="p-was">$199</span></div><button class="p-menu">···</button></div>
+            <div class="stk"><div class="stk-top"><span>Stock</span><span>84 / 200</span></div><div class="stk-track"><div class="stk-fill" style="width:42%"></div></div></div>
+          </div>
+        </div>
+        <div class="pc">
+          <div class="pi">
+            <svg viewBox="0 0 40 40"><rect x="3" y="12" width="34" height="18" rx="1.5"/><path d="M7 16h26M9 20h5M16 20h5M23 20h5M11 24h18"/></svg>
+            <span class="pi-badge tag to">Low Stock</span>
+          </div>
+          <div class="pb">
+            <div class="p-cat">Peripherals</div>
+            <div class="p-name">Mechanical Keyboard X</div>
+            <div class="p-desc">TKL · Cherry MX Red · Per-key RGB backlight</div>
+            <div class="p-foot"><div><span class="p-price">$119.00</span></div><button class="p-menu">···</button></div>
+            <div class="stk"><div class="stk-top"><span>Stock</span><span>42 / 150</span></div><div class="stk-track"><div class="stk-fill" style="width:28%;background:#ea580c"></div></div></div>
+          </div>
+        </div>
+        <div class="pc">
+          <div class="pi">
+            <svg viewBox="0 0 40 40"><rect x="12" y="5" width="16" height="30" rx="2"/><circle cx="20" cy="32" r="2"/><path d="M16 10h8M16 15h6"/></svg>
+            <span class="pi-badge tag tr">Critical</span>
+          </div>
+          <div class="pb">
+            <div class="p-cat">Accessories</div>
+            <div class="p-name">USB-C Hub 7-in-1</div>
+            <div class="p-desc">4K HDMI · USB-A ×3 · SD · 100W PD pass-through</div>
+            <div class="p-foot"><div><span class="p-price">$49.00</span></div><button class="p-menu">···</button></div>
+            <div class="stk"><div class="stk-top"><span>Stock</span><span>7 / 300</span></div><div class="stk-track"><div class="stk-fill" style="width:2%;background:#dc2626"></div></div></div>
+          </div>
+        </div>
+        <div class="pc">
+          <div class="pi">
+            <svg viewBox="0 0 40 40"><ellipse cx="20" cy="22" rx="13" ry="9"/><path d="M20 13V9M8 30l-3 3M32 30l3 3"/><circle cx="20" cy="22" r="3.5"/></svg>
+            <span class="pi-badge tag tg">In Stock</span>
+          </div>
+          <div class="pb">
+            <div class="p-cat">Peripherals</div>
+            <div class="p-name">Ergonomic Mouse M1</div>
+            <div class="p-desc">Vertical grip · 6 buttons · Wireless 2.4 GHz</div>
+            <div class="p-foot"><div><span class="p-price">$69.00</span><span class="p-was">$89</span></div><button class="p-menu">···</button></div>
+            <div class="stk"><div class="stk-top"><span>Stock</span><span>115 / 200</span></div><div class="stk-track"><div class="stk-fill" style="width:57%"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════ SETTINGS ══════ -->
+    <section id="settings-section">
+      <div class="ph">
+        <div class="ph-l"><div class="pt">Settings</div><div class="ps">Manage your account and preferences.</div></div>
+        <div class="ph-r">
+          <button class="btn btn-s">Discard</button>
+          <button class="btn btn-p">Save Changes</button>
+        </div>
+      </div>
+      <div class="sl">
+        <div class="s-nav">
+          <button class="snb on"><svg viewBox="0 0 13 13"><circle cx="6.5" cy="4.5" r="2.5"/><path d="M1.5 12c0-2.76 2.24-5 5-5s5 2.24 5 5"/></svg>Profile</button>
+          <button class="snb"><svg viewBox="0 0 13 13"><rect x="1" y="2.5" width="11" height="9" rx="1"/><path d="M1 5.5h11"/></svg>Billing</button>
+          <button class="snb"><svg viewBox="0 0 13 13"><circle cx="6.5" cy="6.5" r="2"/><path d="M6.5 1v1.5M6.5 11.5V13M1 6.5h1.5M10.5 6.5H12"/></svg>Appearance</button>
+          <button class="snb"><svg viewBox="0 0 13 13"><path d="M6.5 1a3 3 0 013 3V7l1.5 2H2L3.5 7V4a3 3 0 013-3zM5 9a1.5 1.5 0 003 0"/></svg>Notifications</button>
+          <button class="snb"><svg viewBox="0 0 13 13"><rect x="2" y="5" width="9" height="7" rx="1"/><path d="M4.5 5V3.5a2 2 0 014 0V5"/></svg>Security</button>
+          <button class="snb"><svg viewBox="0 0 13 13"><path d="M6.5 1l1.25 2.5 2.75.5-2 2 .5 2.75L6.5 7.5l-2.5 1.25.5-2.75-2-2 2.75-.5z"/></svg>Integrations</button>
+        </div>
+
+        <div class="s-panels">
+          <div class="scard">
+            <div class="sc-head"><div class="sc-title">Profile Information</div><div class="sc-sub">Update your name, email, and public details</div></div>
+            <div class="sc-body">
+              <div class="avi-row">
+                <div class="avi-lg">AK</div>
+                <div><div class="avi-name">Admin Kasim</div><div class="avi-email">admin@apexui.com</div></div>
+                <button class="btn btn-s" style="margin-left:auto">Change Photo</button>
+              </div>
+              <div class="f2">
+                <div class="fg"><label class="fl">First Name</label><input type="text" class="fi" value="Admin"/></div>
+                <div class="fg"><label class="fl">Last Name</label><input type="text" class="fi" value="Kasim"/></div>
+              </div>
+              <div class="f2">
+                <div class="fg"><label class="fl">Email Address</label><input type="email" class="fi" value="admin@apexui.com"/><span class="fh">Used for login and alerts.</span></div>
+                <div class="fg"><label class="fl">Phone</label><input type="tel" class="fi" value="+62 812 3456 7890"/></div>
+              </div>
+              <div class="f2">
+                <div class="fg"><label class="fl">Role</label><select class="fsel"><option selected>Super Administrator</option><option>Administrator</option><option>Editor</option><option>Viewer</option></select></div>
+                <div class="fg"><label class="fl">Language</label><select class="fsel"><option selected>English (US)</option><option>Bahasa Indonesia</option><option>Français</option><option>Deutsch</option></select></div>
+              </div>
+              <div class="fg"><label class="fl">Bio</label><textarea class="ftarea" rows="2">Managing e-commerce operations and product catalog at Apex.</textarea></div>
+            </div>
+          </div>
+
+          <div class="scard">
+            <div class="sc-head"><div class="sc-title">Preferences</div><div class="sc-sub">Control how the application behaves</div></div>
+            <div>
+              <div class="tgl-row"><div><div class="tgl-lbl">Email Notifications</div><div class="tgl-desc">Receive order and system alerts</div></div><label class="tgl"><input type="checkbox" checked/><span class="tgl-t"></span><span class="tgl-k"></span></label></div>
+              <div class="tgl-row"><div><div class="tgl-lbl">Two-Factor Authentication</div><div class="tgl-desc">Extra sign-in security layer</div></div><label class="tgl"><input type="checkbox"/><span class="tgl-t"></span><span class="tgl-k"></span></label></div>
+              <div class="tgl-row"><div><div class="tgl-lbl">Dark Mode</div><div class="tgl-desc">Switch to a dark color scheme</div></div><label class="tgl"><input type="checkbox"/><span class="tgl-t"></span><span class="tgl-k"></span></label></div>
+              <div class="tgl-row"><div><div class="tgl-lbl">Compact Sidebar</div><div class="tgl-desc">Reduce navigation to icon-only</div></div><label class="tgl"><input type="checkbox" checked/><span class="tgl-t"></span><span class="tgl-k"></span></label></div>
+            </div>
+          </div>
+
+          <div class="scard">
+            <div class="sc-head"><div class="sc-title">Regional Settings</div><div class="sc-sub">Timezone, currency, and date format</div></div>
+            <div class="sc-body">
+              <div class="f2">
+                <div class="fg"><label class="fl">Timezone</label><select class="fsel"><option selected>UTC+8 — Asia/Makassar</option><option>UTC+7 — Asia/Jakarta</option><option>UTC+9 — Asia/Tokyo</option><option>UTC+0 — Europe/London</option></select></div>
+                <div class="fg"><label class="fl">Currency</label><select class="fsel"><option selected>USD — US Dollar</option><option>IDR — Indonesian Rupiah</option><option>EUR — Euro</option></select></div>
+              </div>
+              <div class="f2">
+                <div class="fg"><label class="fl">Date Format</label><select class="fsel"><option>DD/MM/YYYY</option><option selected>MM/DD/YYYY</option><option>YYYY-MM-DD</option></select></div>
+                <div class="fg"><label class="fl">Time Format</label><select class="fsel"><option selected>12-hour (AM/PM)</option><option>24-hour</option></select></div>
+              </div>
+            </div>
+            <div class="sc-foot">
+              <button class="btn btn-s">Discard</button>
+              <button class="btn btn-p">Save Settings</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+</div>
+
+<script>
+const BC={
+  'dashboard-section':['Dashboard'],
+  'orders-section':['E-Commerce','Orders'],
+  'products-section':['E-Commerce','Products'],
+  'settings-section':['Settings']
+};
+function navigate(id){
+  document.querySelectorAll('.page section').forEach(s=>s.classList.toggle('active',s.id===id));
+  const parts=BC[id]||['Dashboard'];
+  const el=document.getElementById('bc');
+  let h=`<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M1.5 6.5L7 2l5.5 4.5V12a.5.5 0 01-.5.5H9V9H5v3.5H2a.5.5 0 01-.5-.5V6.5z"/></svg>`;
+  parts.forEach((p,i)=>{h+=`<span class="sep">/</span>`;h+=i===parts.length-1?`<span class="cur">${p}</span>`:`<span>${p}</span>`;});
+  el.innerHTML=h;
+  document.querySelectorAll('[data-target]').forEach(b=>b.classList.toggle('active',b.dataset.target===id));
+}
+document.querySelectorAll('[data-target]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.target)));
+const ep=document.getElementById('ep'),es=document.getElementById('es');
+ep.addEventListener('click',()=>{const o=es.classList.toggle('open');ep.classList.toggle('open',o);});
+(function(){
+  const labels=['J','F','M','A','M','J','J','A','S','O','N','D'];
+  const rev=[32,41,29,52,44,60,48,55,38,63,72,58];
+  const tgt=[36,38,38,46,46,54,50,50,48,58,64,60];
+  const mx=Math.max(...rev,...tgt);
+  const wrap=document.getElementById('bc-chart');
+  labels.forEach((l,i)=>{
+    const rp=Math.round(rev[i]/mx*100);
+    const tp=Math.round(tgt[i]/mx*100);
+    const active=i===5;
+    const col=document.createElement('div');
+    col.className='bcol';
+    col.innerHTML=`<div class="btrack"><div class="bfill" style="height:${rp}%;flex:1;background:${active?'var(--text-1)':'#d0d0d0'}" title="Revenue $${rev[i]}k"></div><div class="bfill" style="height:${tp}%;flex:1;background:var(--line)" title="Target $${tgt[i]}k"></div></div><span class="blabel">${l}</span>`;
+    wrap.appendChild(col);
+  });
+})();
+</script>
+</body>
+</html>
